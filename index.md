@@ -1,6 +1,7 @@
 # Biometric Safe with Fingerprint ID and Keypad
 My project is a multi-factor biometric safe that integrates a keypad and fingerprint sensor to provide secure authentication. The system requires both a correct password and a matching fingerprint within a limited number of attempts to unlock.
 To enhance security and usability, I implemented WiFi functionality using an ESP32, enabling real-time alerts and activity logging when incorrect access attempts occur. Additionally, I developed a one-time password (OTP) recovery system that allows users to regain access if the primary password is forgotten.
+
 | **Engineer** | **School** | **Area of Interest** | **Grade** |
 |:--:|:--:|:--:|:--:|
 | Anagha V | Leigh High School | Electrical and Computer Engineering | Incoming Senior
@@ -28,10 +29,18 @@ A major focus during this milestone was maintaining modularity in my code. By is
 
 The final code and schematics for my project are included below after my first milestone.
 
+I designed the menu to be used from the keypad alone, since the safe has no other controls. Page 1 holds the most common actions (change password, add password, enroll fingerprint), and page 2 holds relock, forgot password, view passwords, and delete fingerprint. The '0' key switches between pages.
+
+Fingerprint enrollment asks the user to place a finger, remove it, and place it again so the sensor can build a reliable model. I added a 15-second timeout and a way to cancel with any key, so the safe never gets stuck. The menu also returns to the main screen after 10 seconds of no input.
+
+For the OTP, the ESP32 connects to WiFi and sends an email through Gmail's SMTP server. The OTP is a random 4-digit code that starts with #, so it matches the format of my other passwords. After it is used once, it resets, so it cannot be reused.
+
 # Challenges
 Some challenges I encountered during this process included issues with my fingerprint implementation. When I first coded the feature, adding a fingerprint would always override ID 1 instead of creating a new ID. To fix this, I used a for loop to iterate through the 127 available empty slots, allowing each new fingerprint to be assigned to the next available ID.
 
 I also faced challenges related to compatibility between libraries. Some of the Arduino libraries I had previously used were not compatible with the ESP32, so I had to switch out certain libraries and modify parts of my code to ensure everything functioned correctly.
+
+A third challenge was making sure the safe could not get stuck in a loop waiting for input. I added timeouts to the fingerprint scan, the enrollment steps, and the menu so the system always returns to a usable state.
 # Second Milestone
 
 <iframe width="560" height="315" src="https://www.youtube.com/embed/AEdhSK_Sfzw" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
@@ -227,14 +236,14 @@ https://download.mikroe.com/documents/datasheets/R503_datasheet.pdf
 
 // WiFi defineing
 const char* ssid = "Stratford Guest";
-const char* wifiPassword = "SPBSchool@3800";
+const char* wifiPassword = "insertwifipassword";
 
 // Email credentials using the simple mail transfer protocol to define
 #define SMTP_HOST "smtp.gmail.com"
 #define SMTP_PORT 465
 #define AUTHOR_EMAIL "esp32codesend@gmail.com"
-#define AUTHOR_PASSWORD "twuvslmhxjlvaxhh"
-#define RECIPIENT_EMAIL "vasudevan.anagha@gmail.com"
+#define AUTHOR_PASSWORD "insertgmailpassword"
+#define RECIPIENT_EMAIL "insertotheremail"
 
 // Servo + everythnig else  variables defining
 Servo servo;
